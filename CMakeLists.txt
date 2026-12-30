@@ -161,6 +161,10 @@ if(BUILD_TESTING)
     target_link_libraries(test_smoke PRIVATE Qt6::Gui Qt6::Test)
     add_dependencies(test_smoke winex)
     add_test(NAME SmokeTest COMMAND test_smoke)
+
+    # Tests must run headless (CI containers have no display server).
+    set_tests_properties(NaturalSortTest FileOpsTest SettingsSearchTest DriveMonitorTest PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     set_tests_properties(SmokeTest PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;WINEX_BIN=$<TARGET_FILE:winex>")
 endif()
