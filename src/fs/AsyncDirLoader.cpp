@@ -248,7 +248,7 @@ QString resolveIconSpecToFile(const QString &dirPath, QString rawSpec, bool stri
     if (rawSpec.size() >= 3 && rawSpec[0].isLetter() && rawSpec[1] == QLatin1Char(':') && rawSpec[2] == QLatin1Char('/')) {
         const QString winRel = rawSpec.mid(3);
         const QStringList segs = dirPath.split(QLatin1Char('/'), Qt::SkipEmptyParts);
-        // Try mounting prefixes of dirPath (e.g. /mnt/Media, /run/media/user/Vol, /)
+        // Try mounting prefixes of dirPath (e.g. /mnt/Data, /run/media/user/Vol, /)
         const int maxPrefix = static_cast<int>(segs.size());
         for (int depth = maxPrefix; depth >= 1; --depth) {
             QString root;

@@ -701,39 +701,39 @@ private slots:
         model.setGroupBy(QStringLiteral("name"));
         QVector<winex::FileEntry> entries;
         for (const QString &name : {
-                QStringLiteral("Dangdut"), QStringLiteral("DJ"),
-                QStringLiteral("ICO"), QStringLiteral("Kpop"), QStringLiteral("MP3"), QStringLiteral("Orchestra"),
-                QStringLiteral("YouTube Music")}) {
+                QStringLiteral("Apple"), QStringLiteral("Banana"),
+                QStringLiteral("Igloo"), QStringLiteral("Jungle"), QStringLiteral("Mango"), QStringLiteral("Ocean"),
+                QStringLiteral("Zebra")}) {
             winex::FileEntry e;
             e.name = name;
-            e.path = QStringLiteral("/mnt/Media/Music/") + name;
+            e.path = QStringLiteral("/mnt/Data/Library/") + name;
             e.isDir = true;
             entries.append(e);
         }
         model.appendEntries(entries);
 
-        // Select Dangdut (col 0 of A-H, gridColumns=8)
-        const int dangdutRow = model.rowForPath(QStringLiteral("/mnt/Media/Music/Dangdut"));
-        QVERIFY(dangdutRow >= 0);
-        model.selectOnly(dangdutRow);
+        // Select Apple (col 0 of A-H, gridColumns=8)
+        const int appleRow = model.rowForPath(QStringLiteral("/mnt/Data/Library/Apple"));
+        QVERIFY(appleRow >= 0);
+        model.selectOnly(appleRow);
 
-        // Down -> must land on ICO (col 0 of I-P), NOT jump straight to YouTube Music
+        // Down -> must land on Igloo (col 0 of I-P), NOT jump straight to Zebra
         const int down1 = model.moveGridVertical(1, 8, false);
-        QCOMPARE(model.pathAt(down1), QStringLiteral("/mnt/Media/Music/ICO"));
+        QCOMPARE(model.pathAt(down1), QStringLiteral("/mnt/Data/Library/Igloo"));
 
-        // Down again -> YouTube Music (col 0 of Q-Z)
+        // Down again -> Zebra (col 0 of Q-Z)
         const int down2 = model.moveGridVertical(1, 8, false);
-        QCOMPARE(model.pathAt(down2), QStringLiteral("/mnt/Media/Music/YouTube Music"));
+        QCOMPARE(model.pathAt(down2), QStringLiteral("/mnt/Data/Library/Zebra"));
 
-        // Up -> back to ICO
+        // Up -> back to Igloo
         const int up1 = model.moveGridVertical(-1, 8, false);
-        QCOMPARE(model.pathAt(up1), QStringLiteral("/mnt/Media/Music/ICO"));
+        QCOMPARE(model.pathAt(up1), QStringLiteral("/mnt/Data/Library/Igloo"));
 
-        // Move right to Orchestra (col 3 of I-P), then Up -> clamps to DJ (col 1 of A-H)
-        const int orchRow = model.rowForPath(QStringLiteral("/mnt/Media/Music/Orchestra"));
-        model.selectOnly(orchRow);
-        const int upFromOrch = model.moveGridVertical(-1, 8, false);
-        QCOMPARE(model.pathAt(upFromOrch), QStringLiteral("/mnt/Media/Music/DJ"));
+        // Move right to Ocean (col 3 of I-P), then Up -> clamps to Banana (col 1 of A-H)
+        const int oceanRow = model.rowForPath(QStringLiteral("/mnt/Data/Library/Ocean"));
+        model.selectOnly(oceanRow);
+        const int upFromOcean = model.moveGridVertical(-1, 8, false);
+        QCOMPARE(model.pathAt(upFromOcean), QStringLiteral("/mnt/Data/Library/Banana"));
     }
 
     void nonFaststartMp4MetadataAndMultiRowCache() {
@@ -1172,8 +1172,8 @@ private slots:
         }
         QCOMPARE(winex::AsyncDirLoader::resolveFolderIcon(quotedDir), QDir::cleanPath(qIco));
 
-        // 2. Deep 4+ segment mount path (/.../run/media/dex/USB/Album) resolving E:\Icons\a.png
-        const QString volRoot = td.path() + QStringLiteral("/run/media/dex/USB");
+        // 2. Deep 4+ segment mount path (/.../run/media/user/USB/Album) resolving E:\Icons\a.png
+        const QString volRoot = td.path() + QStringLiteral("/run/media/user/USB");
         const QString iconsDir = volRoot + QStringLiteral("/Icons");
         const QString albumDir = volRoot + QStringLiteral("/Album");
         QVERIFY(QDir().mkpath(iconsDir));

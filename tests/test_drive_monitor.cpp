@@ -5,19 +5,19 @@
 using namespace winex;
 
 // Sample output shape of `gio mount -li` while an MTP phone is connected.
-static const char *kGioListing = R"(Drive(0): MidasForce SSD 128GB
+static const char *kGioListing = R"(Drive(0): Sample SSD 128GB
   Type: GProxyDrive (GProxyVolumeMonitorUDisks2)
-  Volume(0): Master
+  Volume(0): Data
     Type: GProxyVolume (GProxyVolumeMonitorUDisks2)
-    Mount(0): Master -> file:///mnt/Master
+    Mount(0): Data -> file:///mnt/Data
       Type: GProxyMount (GProxyVolumeMonitorUDisks2)
-Drive(1): Pixel 8
+Drive(1): Test Phone
   Type: GProxyDrive (GProxyVolumeMonitorMTP)
-  Volume(0): Pixel 8
+  Volume(0): Test Phone
     Type: GProxyVolume (GProxyVolumeMonitorMTP)
-    activation_root=mtp://USB%20Pixel_8/
-    default_location=mtp://USB%20Pixel_8/
-    Mount(0): Pixel 8 -> mtp://USB%20Pixel_8/
+    activation_root=mtp://USB%20Test_Phone/
+    default_location=mtp://USB%20Test_Phone/
+    Mount(0): Test Phone -> mtp://USB%20Test_Phone/
       Type: GProxyMount (GProxyVolumeMonitorMTP)
 Drive(2): Tablet
   Type: GProxyDrive (GProxyVolumeMonitorMTP)
@@ -39,8 +39,8 @@ private slots:
         QVERIFY(phone.isMtp);
         QVERIFY(phone.isRemovable);
         QCOMPARE(phone.fsType, QStringLiteral("MTP"));
-        QCOMPARE(phone.name, QStringLiteral("Pixel 8"));
-        QCOMPARE(phone.device, QStringLiteral("mtp://USB%20Pixel_8/"));
+        QCOMPARE(phone.name, QStringLiteral("Test Phone"));
+        QCOMPARE(phone.device, QStringLiteral("mtp://USB%20Test_Phone/"));
         QVERIFY(phone.isMounted);
         QVERIFY(phone.canEject);
     }

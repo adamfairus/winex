@@ -27,7 +27,7 @@ private slots:
             st.sortBy = QStringLiteral("modified");
             st.sortAscending = false;
             st.groupBy = QStringLiteral("type");
-            store.saveFolderViewState(QStringLiteral("/mnt/Media/Photos"), st);
+            store.saveFolderViewState(QStringLiteral("/mnt/Data/Photos"), st);
         }
 
         // Reopen DB to prove durability
@@ -36,7 +36,7 @@ private slots:
         QCOMPARE(reopened.micaGlass(), true);
         QVERIFY(reopened.isPinned(tmp.path()));
 
-        const auto loaded = reopened.folderViewState(QStringLiteral("/mnt/Media/Photos"));
+        const auto loaded = reopened.folderViewState(QStringLiteral("/mnt/Data/Photos"));
         QCOMPARE(loaded.viewMode, QStringLiteral("large"));
         QCOMPARE(loaded.sortBy, QStringLiteral("modified"));
         QCOMPARE(loaded.sortAscending, false);
