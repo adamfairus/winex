@@ -2,6 +2,10 @@
 
 Native **C++20 + Qt 6 Quick (QML)** file manager modeled after **Windows 11 24H2/25H2 File Explorer** (Fluent Design 2), engineered for high-FPS Wayland performance on **Omarchy (Arch Linux / Hyprland)** and testable directly on Windows via **WSL2 / WSLg**.
 
+## Screenshot
+
+![WinEx This PC view](docs/screenshots/this-pc.png)
+
 ## Features
 - **Windows 11 Fluent 2 Shell:** Rounded top-merged **Tabs** (`Ctrl+T`, `Ctrl+W`, `Ctrl+Tab`), **Navigation + Clickable Breadcrumb Address Bar** (`Alt+D` / `Ctrl+L`), **Command Bar**, **Navigation Pane** (Home, Recycle Bin, Quick Access pins, This PC, Drives with Windows 11 capacity bars), toggleable **Details Pane**, and **Status Bar** with quick view switchers.
 - **High-Performance Native Core:** Virtualized `ListView`/`GridView`, async `QThreadPool` directory scanner, async scaled image & embedded-cover video thumbnails (`ffmpegthumbnailer -m`) with LRU memory + disk cache, debounced `inotify` watcher.
