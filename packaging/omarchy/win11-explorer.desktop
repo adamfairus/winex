@@ -2,9 +2,9 @@
 Type=Application
 Name=File Explorer (WinEx)
 GenericName=File Manager
-Comment=Windows 11 Fluent File Explorer for Linux & Omarchy
+Comment=Windows 11-inspired Fluent file manager for Linux & Omarchy
 Exec=winex %U
-Icon=system-file-manager
+Icon=winex
 Terminal=false
 Categories=System;FileTools;FileManager;
 MimeType=inode/directory;

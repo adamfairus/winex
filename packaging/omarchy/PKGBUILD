@@ -1,28 +1,33 @@
+# Maintainer: adamfairus
 pkgname=winex
 pkgver=0.1.0
 pkgrel=1
-pkgdesc="Windows 11 File Explorer for Linux (Omarchy / Hyprland) built with C++20 and Qt 6 Quick"
+pkgdesc="Windows 11-inspired Fluent file manager for Linux (Omarchy / Hyprland), built with C++20 and Qt 6 Quick"
 arch=('x86_64' 'aarch64')
+url="https://github.com/adamfairus/winex"
 license=('MIT')
 depends=('qt6-base' 'qt6-declarative' 'qt6-wayland' 'ffmpegthumbnailer' 'ffmpeg' 'perl-image-exiftool')
-optdepends=('zip: native ZIP compression' 'unzip: native ZIP extraction' 'p7zip: 7z/RAR archive extraction' 'udisks2: USB drive mount and eject')
+optdepends=('zip: native ZIP compression' 'unzip: native ZIP extraction' 'p7zip: 7z/RAR archive extraction' 'udisks2: USB drive mount and eject' 'gtk3: icon cache refresh')
 makedepends=('cmake' 'ninja' 'gcc')
-source=()
+source=("$pkgname-$pkgver.tar.gz::https://github.com/adamfairus/winex/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
 
 build() {
-    cmake -S "$startdir/../.." -B "$srcdir/build" -G Ninja \
+    cmake -S "$pkgname-$pkgver" -B build -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX=/usr \
         -DBUILD_TESTING=ON
-    cmake --build "$srcdir/build"
+    cmake --build build -j"$(nproc)"
 }
 
 check() {
-    ctest --test-dir "$srcdir/build" --output-on-failure
+    ctest --test-dir build --output-on-failure
 }
 
 package() {
-    DESTDIR="$pkgdir" cmake --install "$srcdir/build"
-    install -Dm644 "$startdir/win11-explorer.desktop" \
+    DESTDIR="$pkgdir" cmake --install build
+    install -Dm644 packaging/omarchy/win11-explorer.desktop \
         "$pkgdir/usr/share/applications/winex.desktop"
+    install -Dm644 packaging/omarchy/winex.svg \
+        "$pkgdir/usr/share/icons/hicolor/scalable/apps/winex.svg"
 }

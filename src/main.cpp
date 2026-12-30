@@ -29,7 +29,11 @@ int main(int argc, char *argv[]) {
     app.setApplicationName(QStringLiteral("winex"));
     app.setApplicationDisplayName(QStringLiteral("File Explorer"));
     app.setOrganizationName(QStringLiteral("winex"));
+    #ifdef WINEX_VERSION
+    app.setApplicationVersion(QStringLiteral(WINEX_VERSION));
+#else
     app.setApplicationVersion(QStringLiteral("0.1.0"));
+#endif
 
     // Clean Segoe UI / Inter fallback typography
     QFont defaultFont(QStringLiteral("Segoe UI Variable"));

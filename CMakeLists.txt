@@ -3,12 +3,13 @@ project(winex VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
 option(BUILD_TESTING "Build unit tests" ON)
 
-find_package(Qt6 6.4 REQUIRED COMPONENTS
+find_package(Qt6 6.5 REQUIRED COMPONENTS
     Core
     Gui
     Qml
@@ -72,6 +73,7 @@ qt_add_executable(winex
 )
 
 target_link_libraries(winex PRIVATE winex_core)
+target_compile_definitions(winex PRIVATE WINEX_VERSION="${PROJECT_VERSION}")
 
 set(WINEX_QML_FILES
     src/qml/Main.qml
@@ -128,7 +130,7 @@ install(TARGETS winex RUNTIME DESTINATION bin)
 
 if(BUILD_TESTING)
     enable_testing()
-    find_package(Qt6 6.4 REQUIRED COMPONENTS Test)
+    find_package(Qt6 6.5 REQUIRED COMPONENTS Test)
 
     add_executable(test_natural_sort tests/test_natural_sort.cpp)
     target_link_libraries(test_natural_sort PRIVATE winex_core Qt6::Test)

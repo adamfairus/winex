@@ -1,24 +1,38 @@
-# WinEx — Windows 11 File Explorer for Linux (Omarchy / Hyprland)
+# WinEx — Windows 11-inspired File Manager for Linux
 
-Native **C++20 + Qt 6 Quick (QML)** file manager modeled after **Windows 11 24H2/25H2 File Explorer** (Fluent Design 2), engineered for high-FPS Wayland performance on **Omarchy (Arch Linux / Hyprland)** and testable directly on Windows via **WSL2 / WSLg**.
+[![CI](https://github.com/adamfairus/winex/actions/workflows/ci.yml/badge.svg)](https://github.com/adamfairus/winex/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Screenshot
+Native **C++20 + Qt 6 Quick (QML)** file manager inspired by **Windows 11 File Explorer** (Fluent Design 2), built for high-FPS Wayland performance on **Omarchy (Arch Linux / Hyprland)**.
 
 ![WinEx This PC view](docs/screenshots/this-pc.png)
 
 ## Features
-- **Windows 11 Fluent 2 Shell:** Rounded top-merged **Tabs** (`Ctrl+T`, `Ctrl+W`, `Ctrl+Tab`), **Navigation + Clickable Breadcrumb Address Bar** (`Alt+D` / `Ctrl+L`), **Command Bar**, **Navigation Pane** (Home, Recycle Bin, Quick Access pins, This PC, Drives with Windows 11 capacity bars), toggleable **Details Pane**, and **Status Bar** with quick view switchers.
-- **High-Performance Native Core:** Virtualized `ListView`/`GridView`, async `QThreadPool` directory scanner, async scaled image & embedded-cover video thumbnails (`ffmpegthumbnailer -m`) with LRU memory + disk cache, debounced `inotify` watcher.
-- **Complete Core Explorer Operations:**
-  - Windows `StrCmpLogicalW`-compatible **Natural Sort** + independent **Sort By** and collapsible **Group By**.
-  - Cut / Copy / Paste with Wayland/XDG `text/uri-list` + GNOME/KDE clipboard interoperability.
-  - Async Copy / Move / Trash / Permanent Delete with **Transfer Progress Dialog** (speed, ETA, Pause/Resume, Cancel) and **Conflict Resolution** (Replace / Skip / Keep Both / Apply to all).
-  - FreeDesktop.org **Recycle Bin** (`~/.local/share/Trash`) with Restore & Empty.
-  - **Undo / Redo stack** (`Ctrl+Z` / `Ctrl+Y`) for Rename, Move, Copy, New Folder, New File, and Trash.
-  - Inline `F2` rename (auto-selects filename without extension), marquee selection, drag & drop, Windows 11 context menu, recursive background search (`ext:` / `kind:` / wildcard support), Properties dialog (recursive folder size + `chmod`), and SQLite per-folder view persistence.
-- **Dark, Light & Mica Glass (Hyprland):** Adapts cleanly to Omarchy/Hyprland compositor blur.
 
-## Build & Run on Omarchy (Arch Linux)
+- **Fluent 2 shell:** rounded top-merged tabs, clickable breadcrumb address bar, command bar, navigation pane (Home, Quick Access pins, This PC, drives with capacity bars), toggleable details pane, status bar, dark/light + Hyprland Mica glass.
+- **Fast native core:** virtualized `ListView`/`GridView`, async `QThreadPool` directory scanner, async image + embedded-cover video thumbnails (`ffmpegthumbnailer`) with LRU memory + disk cache, debounced `inotify` watcher.
+- **Explorer operations:** Windows-compatible natural sort, independent Sort By / collapsible Group By, cut/copy/paste with Wayland/XDG clipboard + GNOME/KDE interop, async copy/move/trash/delete with progress + pause/resume/cancel and conflict resolution, FreeDesktop Recycle Bin, undo/redo stack, inline `F2` rename, marquee selection, drag & drop, recursive search (`ext:`, `kind:`, wildcards), Properties dialog, SQLite per-folder view persistence.
+- **Media metadata:** read/write tags, title, artist, comments via ExifTool; image/video/audio metadata columns.
+- **Archives & drives:** create/extract ZIP/7z/RAR, MTP phone mount/eject, removable drives, NTFS Hidden attribute.
+
+## Requirements
+
+- Linux desktop with Qt **6.5+** (`Core`, `Gui`, `Qml`, `Quick`, `QuickControls2`, `Sql`, `Concurrent`)
+- C++20 compiler, CMake 3.22+, Ninja (recommended)
+- Runtime tools: `ffmpegthumbnailer`, `ffmpeg`, `perl-image-exiftool` (`libimage-exiftool-perl` on Debian/Ubuntu)
+- Optional: `zip`, `unzip`, `p7zip`, `udisks2`, `gio`
+
+### Arch Linux / Omarchy
+
+```bash
+sudo pacman -S --needed cmake ninja qt6-base qt6-declarative qt6-wayland qt6-svg \
+  ffmpeg ffmpegthumbnailer perl-image-exiftool zip unzip p7zip udisks2
+```
+
+## Build & Run
+
+### Omarchy (Arch Linux)
+
 ```bash
 git clone https://github.com/adamfairus/winex.git
 cd winex
@@ -27,14 +41,53 @@ chmod +x packaging/omarchy/install-omarchy.sh
 winex
 ```
 
-## Build & Test in WSL2 Ubuntu (WSLg)
+The script installs to `~/.local/bin/winex` and adds the desktop entry + icon. Set as default file manager:
+
 ```bash
-git clone https://github.com/adamfairus/winex.git winex
+xdg-mime default winex.desktop inode/directory
+```
+
+### Manual build (any distro with Qt 6.5+)
+
+```bash
+cmake -S . -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build-release -j"$(nproc)"
+ctest --test-dir build-release --output-on-failure
+./build-release/winex
+```
+
+### WSL2 / WSLg
+
+Qt 6.5+ is required (Ubuntu 24.04's apt Qt 6.4 is too old; use a Qt 6.5+ toolchain such as Arch WSL or Qt online installer).
+
+```bash
 cmake -S winex -B ~/build/winex -G Ninja -DBUILD_TESTING=ON
-cmake --build ~/build/winex -j$(nproc)
+cmake --build ~/build/winex -j"$(nproc)"
 ctest --test-dir ~/build/winex --output-on-failure
 ~/build/winex/winex
 ```
 
+## Packaging
+
+- `packaging/omarchy/install-omarchy.sh` — build, test, install to `~/.local`
+- `packaging/omarchy/PKGBUILD` — Arch package recipe
+- `packaging/omarchy/hyprland-mica.conf` — optional Hyprland opacity/blur rule
+
+## Known Limitations
+
+- Primary target is Omarchy / Hyprland Wayland; other desktop environments are untested.
+- GUI interaction tests and live MTP hardware tests are limited; automated coverage focuses on core filesystem/model logic.
+- Windows-specific features (Shell namespace extensions, WebDAV, indexed search) are not implemented.
+- Qt 6.5+ is required; distro packages with older Qt need an external Qt toolchain.
+
+## Contributing
+
+Issues and pull requests are welcome. Run `ctest --test-dir build-release --output-on-failure` and `cmake --build build-release --target winex_qmllint` before submitting.
+
+## Disclaimer
+
+WinEx is an independent project and is **not affiliated with, endorsed by, or sponsored by Microsoft Corporation**. "Windows 11" and "File Explorer" are referenced only to describe visual/behavioral inspiration; Windows and Microsoft are trademarks of Microsoft Corporation.
+
 ## License
+
 MIT — see [LICENSE](LICENSE).

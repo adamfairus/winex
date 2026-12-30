@@ -34,10 +34,12 @@ ctest --test-dir "$BUILD_DIR" --output-on-failure
 echo "==> Installing to $PREFIX..."
 cmake --install "$BUILD_DIR"
 
-mkdir -p "$HOME/.local/share/applications"
+mkdir -p "$HOME/.local/share/applications" "$HOME/.local/share/icons/hicolor/scalable/apps"
 install -m 644 "$SCRIPT_DIR/win11-explorer.desktop" "$HOME/.local/share/applications/winex.desktop"
+install -m 644 "$SCRIPT_DIR/winex.svg" "$HOME/.local/share/icons/hicolor/scalable/apps/winex.svg"
 sed -i "s|Exec=winex|Exec=$PREFIX/bin/winex|g" "$HOME/.local/share/applications/winex.desktop"
 update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
+gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
 
 echo ""
 echo "Installed winex to $PREFIX/bin/winex"

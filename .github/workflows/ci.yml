@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build & test (Arch Linux / Qt 6)
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+      options: --user root
+    steps:
+      - name: Update package databases
+        run: |
+          pacman -Sy --noconfirm archlinux-keyring
+          pacman -Su --noconfirm
+          pacman -S --needed --noconfirm cmake ninja git \
+            qt6-base qt6-declarative qt6-wayland qt6-svg \
+            ffmpeg ffmpegthumbnailer perl-image-exiftool \
+            zip unzip p7zip mesa noto-fonts
+
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+
+      - name: Build
+        run: cmake --build build -j"$(nproc)"
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: QML lint
+        run: cmake --build build --target winex_qmllint
+
+      - name: Headless smoke test
+        run: |
+          QT_QPA_PLATFORM=offscreen ./build/winex --screenshot /tmp/winex-smoke.png
+          test -s /tmp/winex-smoke.png
