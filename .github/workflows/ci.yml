@@ -28,7 +28,7 @@ jobs:
             ffmpeg ffmpegthumbnailer perl-image-exiftool \
             zip unzip p7zip mesa noto-fonts
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
@@ -63,7 +63,7 @@ jobs:
             ffmpeg ffmpegthumbnailer perl-image-exiftool \
             zip unzip p7zip mesa noto-fonts
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Configure with sanitizers
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DWINEX_SANITIZE=ON -DBUILD_TESTING=ON
