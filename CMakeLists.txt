@@ -7,7 +7,13 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
+if(WINEX_SANITIZE AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer -g)
+    add_link_options(-fsanitize=address,undefined)
+endif()
+
 option(BUILD_TESTING "Build unit tests" ON)
+option(WINEX_SANITIZE "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS
     Core
@@ -54,7 +60,10 @@ add_library(winex_core STATIC
     src/models/TabManager.h
     src/models/TabManager.cpp
     src/platform/PlatformBridge.h
+    src/platform/PlatformBridgeInternal.h
     src/platform/PlatformBridge.cpp
+    src/platform/PlatformBridgeDetails.cpp
+    src/platform/PlatformBridgeApps.cpp
 )
 
 target_include_directories(winex_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -147,4 +156,11 @@ if(BUILD_TESTING)
     add_executable(test_drive_monitor tests/test_drive_monitor.cpp)
     target_link_libraries(test_drive_monitor PRIVATE winex_core Qt6::Test)
     add_test(NAME DriveMonitorTest COMMAND test_drive_monitor)
+
+    add_executable(test_smoke tests/test_smoke.cpp)
+    target_link_libraries(test_smoke PRIVATE Qt6::Gui Qt6::Test)
+    add_dependencies(test_smoke winex)
+    add_test(NAME SmokeTest COMMAND test_smoke)
+    set_tests_properties(SmokeTest PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;WINEX_BIN=$<TARGET_FILE:winex>")
 endif()

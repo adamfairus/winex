@@ -260,6 +260,46 @@ private slots:
         QVERIFY(readTag(QStringLiteral("XPKeywords")).isEmpty());
     }
 
+    void removePersonalMetadataClearsAllFields() {
+        if (QStandardPaths::findExecutable(QStringLiteral("exiftool")).isEmpty()) {
+            QSKIP("exiftool not installed");
+        }
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        const QString p = tmp.path() + QStringLiteral("/private.jpg");
+        QImage img(16, 16, QImage::Format_RGB32);
+        img.fill(Qt::green);
+        QVERIFY(img.save(p, "JPEG"));
+
+        winex::PlatformBridge bridge;
+        QString err;
+        QVERIFY2(bridge.saveMediaDetails(p, {
+            {QStringLiteral("tags"), QStringLiteral("alpha; beta")},
+            {QStringLiteral("title"), QStringLiteral("Secret Title")},
+            {QStringLiteral("artist"), QStringLiteral("Secret Artist")},
+            {QStringLiteral("comments"), QStringLiteral("Secret Comment")},
+        }, &err), qPrintable(err));
+
+        QVERIFY(bridge.removePersonalMetadata(p));
+
+        QProcess proc;
+        proc.start(QStringLiteral("exiftool"), {
+            QStringLiteral("-j"),
+            QStringLiteral("-Title"), QStringLiteral("-Artist"),
+            QStringLiteral("-Comment"), QStringLiteral("-Description"),
+            QStringLiteral("-XMP:Subject"), QStringLiteral("-IPTC:Keywords"),
+            QStringLiteral("-XPKeywords"), QStringLiteral("--"), p
+        });
+        QVERIFY(proc.waitForFinished(8000));
+        const QJsonObject obj = QJsonDocument::fromJson(proc.readAllStandardOutput()).array().first().toObject();
+        for (const QString &field : {QStringLiteral("Title"), QStringLiteral("Artist"),
+                                     QStringLiteral("Comment"), QStringLiteral("Description"),
+                                     QStringLiteral("Subject"), QStringLiteral("Keywords"),
+                                     QStringLiteral("XPKeywords")}) {
+            QVERIFY2(!obj.contains(field), qPrintable(field + QStringLiteral(" still present after removePersonalMetadata")));
+        }
+    }
+
     void archiveCompressListAndExtract() {
         QTemporaryDir tmp;
         QVERIFY(tmp.isValid());

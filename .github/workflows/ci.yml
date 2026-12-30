@@ -46,3 +46,33 @@ jobs:
         run: |
           QT_QPA_PLATFORM=offscreen ./build/winex --screenshot /tmp/winex-smoke.png
           test -s /tmp/winex-smoke.png
+
+  sanitizers:
+    name: ASan + UBSan (Arch Linux / Qt 6)
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+      options: --user root
+    steps:
+      - name: Update package databases
+        run: |
+          pacman -Sy --noconfirm archlinux-keyring
+          pacman -Su --noconfirm
+          pacman -S --needed --noconfirm cmake ninja git \
+            qt6-base qt6-declarative qt6-wayland qt6-svg \
+            ffmpeg ffmpegthumbnailer perl-image-exiftool \
+            zip unzip p7zip mesa noto-fonts
+
+      - uses: actions/checkout@v4
+
+      - name: Configure with sanitizers
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DWINEX_SANITIZE=ON -DBUILD_TESTING=ON
+
+      - name: Build
+        run: cmake --build build -j"$(nproc)"
+
+      - name: Test with sanitizers
+        env:
+          ASAN_OPTIONS: detect_leaks=0
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: ctest --test-dir build --output-on-failure
